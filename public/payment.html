@@ -1,227 +1,48 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Payment - Foodie App</title>
-  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-  <style>
-    body {
-      font-family: 'Segoe UI', sans-serif;
-      background: linear-gradient(to right, #ffd3a5, #fd6585);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      height: 100vh;
-      margin: 0;
-    }
-
-    .payment-box {
-      background: white;
-      padding: 30px;
-      border-radius: 14px;
-      box-shadow: 0 0 20px rgba(0,0,0,0.1);
-      width: 100%;
-      max-width: 400px;
-    }
-
-    h2 {
-      text-align: center;
-      color: #ff5722;
-      margin-bottom: 20px;
-    }
-
-    .method-select label {
-      display: block;
-      font-weight: bold;
-      margin-bottom: 8px;
-    }
-
-    select {
-      width: 100%;
-      padding: 10px;
-      font-size: 15px;
-      border-radius: 6px;
-      border: 1px solid #ccc;
-      margin-bottom: 20px;
-    }
-
-    .payment-details {
-      display: none;
-      margin-top: 10px;
-    }
-
-    .qr-img {
-      width: 100%;
-      border-radius: 8px;
-      margin-bottom: 15px;
-    }
-
-    .pay-btn {
-      width: 100%;
-      padding: 14px;
-      font-size: 16px;
-      border: none;
-      background: #ff5722;
-      color: white;
-      border-radius: 8px;
-      cursor: pointer;
-      margin-top: 10px;
-    }
-
-    .pay-btn:hover {
-      background: #e64a19;
-    }
-
-    .order-summary {
-      background: #f9f9f9;
-      padding: 15px;
-      margin-top: 20px;
-      border-radius: 8px;
-      font-size: 14px;
-    }
-  </style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Payment</title>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<style>body{font-family:Segoe UI;background:linear-gradient(to right,#ffd3a5,#fd6585);display:flex;justify-content:center;align-items:center;height:100vh;margin:0}.box{background:#fff;padding:20px;border-radius:12px;width:360px} .pay-btn{background:#ff5722;color:#fff;padding:10px;border:none;border-radius:8px;width:100%;cursor:pointer;margin-top:10px}</style>
 </head>
 <body>
+<div class="box">
+  <h2>Checkout</h2>
+  <div id="summary"></div>
+  <select id="method" onchange="show()">
+    <option value="">Select method</option><option value="qr">QR</option><option value="cash">Cash</option><option value="razorpay">Razorpay</option>
+  </select>
+  <div id="qr" style="display:none;margin-top:10px"><p>Scan QR:</p><img id="qrimg" src="" style="width:100%"></div>
+  <button class="pay-btn" id="actionBtn" onclick="action()">Proceed</button>
+</div>
 
-  <div class="payment-box">
-    <h2>Select Payment Method</h2>
+<script>
+const cart = JSON.parse(localStorage.getItem('paymentCart'))||[];
+let total=0; cart.forEach(i=> total+=i.qty*i.price);
+document.getElementById('summary').innerHTML = cart.length? (cart.map(i=> i.name+' × '+i.qty+' = ₹'+(i.qty*i.price)).join('<br>') + '<br><b>Total: ₹'+total+'</b>') : '<p>Cart empty</p>';
+const upiId='mohan@upi', name='Mohan';
+document.getElementById('qrimg').src = 'https://chart.googleapis.com/chart?cht=qr&chs=300x300&chl='+encodeURIComponent('upi://pay?pa='+upiId+'&pn='+name+'&am='+total+'&cu=INR');
 
-    <div class="method-select">
-      <label>Choose Method:</label>
-      <select id="method" onchange="showPaymentOptions()">
-        <option value="">-- Select --</option>
-        <option value="qr">UPI / QR Code</option>
-        <option value="cash">Cash</option>
-        <option value="razorpay">Razorpay</option>
-      </select>
-    </div>
-
-    <div class="payment-details" id="qr-section">
-      <p><strong>Scan this QR to pay:</strong></p>
-      <img id="qr-code" class="qr-img" src="" alt="QR Code">
-      <button class="pay-btn" onclick="completePayment('qr')">✅ I have Paid</button>
-    </div>
-
-    <div class="payment-details" id="cash-section">
-      <p><strong>Note:</strong> Please keep exact change ready.</p>
-      <button class="pay-btn" onclick="completePayment('cash')">💵 Confirm Cash Order</button>
-    </div>
-
-    <div class="payment-details" id="razorpay-section">
-      <button class="pay-btn" onclick="payWithRazorpay()">💳 Pay with Razorpay</button>
-    </div>
-
-    <div class="order-summary" id="summary"></div>
-  </div>
-
-  <script>
-    const cart = JSON.parse(localStorage.getItem("paymentCart")) || [];
-    const summaryDiv = document.getElementById("summary");
-    const qrImg = document.getElementById("qr-code");
-
-    let total = 0;
-
-    if (cart.length) {
-      let html = "<b>Order Summary:</b><br/>";
-      cart.forEach(item => {
-        html += `${item.name} × ${item.qty} = ₹${item.qty * item.price}<br/>`;
-        total += item.qty * item.price;
-      });
-      html += `<br/><b>Total: ₹${total}</b>`;
-      summaryDiv.innerHTML = html;
-
-      const upiId = "mohan@upi"; // Replace with your real UPI ID
-      const name = "Mohan";      // Name to show in UPI apps
-      const upiURL = `upi://pay?pa=${upiId}&pn=${name}&am=${total}&cu=INR`;
-      const qrURL = `https://chart.googleapis.com/chart?cht=qr&chs=300x300&chl=${encodeURIComponent(upiURL)}`;
-      document.getElementById("qr-code").src = qrURL;
-    }
-
-    function showPaymentOptions() {
-      document.getElementById("qr-section").style.display = "none";
-      document.getElementById("cash-section").style.display = "none";
-      document.getElementById("razorpay-section").style.display = "none";
-      const method = document.getElementById("method").value;
-      if (method === "qr") {
-        document.getElementById("qr-section").style.display = "block";
-      } else if (method === "cash") {
-        document.getElementById("cash-section").style.display = "block";
-      } else if (method === "razorpay") {
-        document.getElementById("razorpay-section").style.display = "block";
-      }
-    }
-
-    function completePayment(type) {
-      let message = "";
-
-      if (type === "qr") {
-        message = "✅ Payment received via QR. Thank you!";
-      } else if (type === "cash") {
-        message = "💵 Your cash order has been confirmed!";
-      }
-
-      const orderId = "FOOD" + Math.floor(100000 + Math.random() * 900000);
-
-      // 🔥 ADD THIS LINE (MOST IMPORTANT)
-      saveOrder(orderId, cart, total, type);
-
-      localStorage.setItem("orderMessage", message);
-      localStorage.setItem("orderId", orderId);
-      localStorage.removeItem("paymentCart");
-
-      window.location.href = "order-success.html";
-    }
-
-      function payWithRazorpay() {
-        fetch("https://your-backend.onrender.com/create-order", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ amount: total })
-        })
-        .then(res => res.json())
-        .then(order => {
-
-          const options = {
-            key: "rzp_live_YOUR_KEY",
-            amount: order.amount,
-            currency: "INR",
-            order_id: order.id,
-            name: "Foodie App",
-            description: "Food Order",
-
-            handler: function (response) {
-
-              saveOrder(order.id, cart, total, "razorpay");
-
-              window.location.href = "order-success.html";
-            }
-          };
-
-          const rzp = new Razorpay(options);
-          rzp.open();
-        });
-      }
-  function saveOrder(orderId, cartItems, total, method) {
-  fetch("http://localhost:3000/save-order", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      orderId,
-      items: cartItems,
-      total,
-      method
-    })
-  })
-  .then(res => res.json())
-  .then(data => {
-    console.log("✅ Server response:", data);
-  })
-  .catch(err => {
-    console.error("❌ Failed to save order:", err);
-  });
+function show(){ const m=document.getElementById('method').value; document.getElementById('qr').style.display = m==='qr'?'block':'none'; document.getElementById('actionBtn').textContent = m==='razorpay'?'Pay with Razorpay':'Confirm Payment'; }
+function action(){
+  const m=document.getElementById('method').value; if(!m){alert('Select payment method'); return;}
+  const orderId = '#FOOD'+Math.floor(100000+Math.random()*900000);
+  if(m==='razorpay'){
+    // simplified Razorpay open (no server order creation) - for testing only
+    const options = { key: 'rzp_test_TTfxFhoRk1YpY4', amount: total*100, currency:'INR', name:'Foodie App', description:'Order', handler:function(res){ saveAndRedirect(orderId, 'razorpay'); } };
+    const rzp = new Razorpay(options); rzp.open();
+  } else {
+    saveAndRedirect(orderId, m);
+  }
 }
-  </script>
 
+function saveAndRedirect(orderId, method){
+  // call backend to save
+  fetch('/save-order', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ orderId, items: cart, total, method }) })
+    .then(r=>r.json())
+    .then(data=>{ console.log('saved',data); localStorage.setItem('orderId', orderId); localStorage.setItem('orderMessage','Payment method: '+method); localStorage.removeItem('paymentCart'); window.location.href='order-success.html'; })
+    .catch(e=>{ console.error(e); alert('Save failed: '+e.message); });
+}
+</script>
 </body>
 </html>
