@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Order Success</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #ff9a9e, #fad0c4);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .box {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 0 20px rgba(0,0,0,0.1);
+      width: 350px;
+    }
+
+    h2 {
+      color: #ff5722;
+    }
+
+    .order-id {
+      font-weight: bold;
+      margin: 10px 0;
+    }
+
+    .status {
+  margin-top: 15px;
+  padding: 10px;
+  border-radius: 6px;
+  font-weight: bold;
+  color: white;
+  font-size: 18px;
+}
+
+
+
+.box{
+    color: black;
+}
+    .Pending { background: orange; }
+    .Preparing { background: blue; }
+    .Delivered { background: green; }
+  </style>
+</head>
+<body>
+
+<div class="box">
+  <h2>🎉 Order Placed Successfully!</h2>
+
+  <p>Your Order ID:</p>
+  <div class="order-id" id="orderId"></div>
+
+  <p>Status:</p>
+  <div id="status" class="status">Loading...</div>
+</div>
+
+<!-- ✅ Socket.IO Script (OUTSIDE) -->
+<script src="http://localhost:3000/socket.io/socket.io.js"></script>
+
+<script>
+const orderId = localStorage.getItem("orderId");
+document.getElementById("orderId").innerText = orderId;
+
+// 🔌 Connect to socket
+const socket = io("http://localhost:3000");
+
+// 🔥 REAL-TIME LISTENER
+socket.on("statusUpdated", (data) => {
+  if (data.orderId === orderId) {
+    const statusEl = document.getElementById("status");
+    statusEl.innerText = data.status;
+    statusEl.className = "status " + data.status;
+  }
+});
+
+// ✅ Initial fetch (only once)
+fetch(`http://localhost:3000/order-status/${orderId}`)
+  .then(res => res.json())
+  .then(data => {
+    const statusEl = document.getElementById("status");
+    statusEl.innerText = data.status;
+    statusEl.className = "status " + data.status;
+  })
+  .catch(err => console.error(err));
+</script>
+
+</body>
+</html>

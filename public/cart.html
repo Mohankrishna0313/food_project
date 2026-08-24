@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cart</title>
+<style>body{font-family:Arial;margin:20px} .item{display:flex;justify-content:space-between;padding:8px;border-bottom:1px solid #eee}</style>
+</head>
+<body>
+<h1>Your Cart</h1>
+<div id="cart"></div>
+<br>
+<button onclick="goCheckout()">Proceed to Checkout</button>
+<script>
+function render(){
+  const cart = JSON.parse(localStorage.getItem('paymentCart'))||[];
+  const el = document.getElementById('cart'); el.innerHTML='';
+  if(cart.length===0){ el.innerHTML='<p>Cart empty</p>'; return;}
+  let total=0;
+  cart.forEach((c,i)=>{ total+=c.qty*c.price; const d=document.createElement('div'); d.className='item'; d.innerHTML=`<div>${c.name} × ${c.qty}</div><div>₹${c.qty*c.price}</div>`; el.appendChild(d); });
+  const t=document.createElement('div'); t.innerHTML=`<h3>Total: ₹${total}</h3>`; el.appendChild(t);
+}
+function goCheckout(){ window.location.href='payment.html'; }
+render();
+</script>
+</body></html>

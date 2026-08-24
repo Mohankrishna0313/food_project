@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Login -Foodie App</title>
+  <style>
+    body {
+      font-family: 'Segoe UI';
+      background: linear-gradient(to right, #ff9966, #ff5e62);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .box {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      width: 320px;
+      text-align: center;
+      box-shadow: 0 0 20px rgba(0,0,0,0.2);
+    }
+
+    h2 {
+      color: #ff5722;
+    }
+
+    input {
+      width: 90%;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      border: none;
+      border-radius: 6px;
+      background: #ff5722;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #e64a19;
+    }
+
+    .divider {
+      margin: 15px 0;
+      color: #999;
+    }
+  </style>
+</head>
+<body>
+
+<div class="box">
+  <h2>🍽️ Foodie Login</h2>
+
+  <!-- USER LOGIN -->
+  <button onclick="loginUser()">👤 Continue as User</button>
+
+  <div class="divider">OR</div>
+
+  <!-- ADMIN LOGIN -->
+  <input type="text" id="adminUser" placeholder="Admin Username">
+  <input type="password" id="adminPass" placeholder="Admin Password">
+  <button onclick="loginAdmin()">🔐 Login as Admin</button>
+
+</div>
+
+<script>
+// ✅ USER LOGIN (no password)
+function loginUser() {
+  window.location.href = "index.html";
+}
+
+// ✅ ADMIN LOGIN (hardcoded)
+function loginAdmin() {
+  const username = document.getElementById("adminUser").value;
+  const password = document.getElementById("adminPass").value;
+
+  // 🔥 CHANGE THIS AS YOU WANT
+  const ADMIN_USER = "admin";
+  const ADMIN_PASS = "1234";
+
+  if (username === ADMIN_USER && password === ADMIN_PASS) {
+    window.location.href = "admin.html";
+  } else {
+    alert("❌ Invalid Admin Credentials");
+  }
+}
+</script>
+
+</body>
+</html>

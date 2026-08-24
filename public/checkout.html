@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Checkout - Foodie App</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #ffecd2, #fcb69f);
+      padding: 30px;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: auto;
+      background: white;
+      padding: 30px 40px;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      position: relative;
+    }
+
+    h1 {
+      text-align: center;
+      color: #ff5722;
+      margin-bottom: 25px;
+    }
+
+    .order-item {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 15px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .order-item span {
+      font-size: 16px;
+      color: #333;
+    }
+
+    .total-line {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 25px;
+      font-size: 18px;
+      font-weight: bold;
+      color: #222;
+    }
+
+    .confirm-button {
+      margin-top: 35px;
+      width: 100%;
+      padding: 14px;
+      font-size: 17px;
+      font-weight: bold;
+      border: none;
+      background-color: #ff5722;
+      color: white;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    .confirm-button:hover {
+      background-color: #e64a19;
+    }
+
+    .empty-message {
+      text-align: center;
+      font-size: 18px;
+      color: #777;
+      margin-top: 30px;
+    }
+
+    /* Simple Loader Overlay */
+    #loader-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw;
+      height: 100vh;
+      background-color: rgba(255,255,255,0.9);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      color: #333;
+      font-weight: bold;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 25px 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>🧾 Checkout</h1>
+    <div id="order-items"></div>
+    <div class="total-line" id="total">Total: ₹0</div>
+    <button class="confirm-button" onclick="confirmOrder()">✅ Confirm Order</button>
+  </div>
+
+  <!-- Simple Loader Overlay -->
+  <div id="loader-overlay">
+    🔄 Placing your order... Please wait
+  </div>
+
+  <script>
+    const itemsContainer = document.getElementById("order-items");
+    const totalElement = document.getElementById("total");
+    const loaderOverlay = document.getElementById("loader-overlay");
+
+    const cart = JSON.parse(localStorage.getItem("checkoutCart")) || [];
+    let total = 0;
+
+    if (cart.length === 0) {
+      itemsContainer.innerHTML = `<p class="empty-message">Your cart is empty 😔</p>`;
+      totalElement.style.display = "none";
+    } else {
+      cart.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "order-item";
+        div.innerHTML = `<span>${item.name} × ${item.qty}</span><span>₹${item.price * item.qty}</span>`;
+        itemsContainer.appendChild(div);
+        total += item.price * item.qty;
+      });
+      totalElement.textContent = `Total: ₹${total}`;
+    }
+
+  function confirmOrder() {
+    if (cart.length === 0) {
+      alert("Your cart is empty.");
+      return;
+    }
+
+    // Show loader
+    document.getElementById("loader-overlay").style.display = "flex";
+
+    // Simulate loading and go to payment
+    setTimeout(() => {
+      localStorage.setItem("paymentCart", JSON.stringify(cart));
+      window.location.href = "payment.html";
+    }, 2000);
+  }
+</script>
+
+  </script>
+
+</body>
+</html>

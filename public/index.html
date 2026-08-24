@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>🍴 Foodie App</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #fafafa;
+      color: #333;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    nav {
+      background: linear-gradient(90deg, #ff5722, #ff9800);
+      color: white;
+      padding: 15px 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+    }
+    .logo { font-size: 24px; font-weight: bold; }
+
+    .main {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+
+    .categories {
+      flex: 3;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    h2 {
+      margin: 20px 0 10px;
+      color: #ff5722;
+    }
+    .food-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 20px;
+    }
+    .food-item {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      text-align: center;
+      transition: transform 0.2s;
+    }
+    .food-item:hover {
+      transform: translateY(-5px);
+    }
+    .food-item img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      border-radius: 12px 12px 0 0;
+    }
+    .food-item h3 {
+      margin: 10px 0 5px;
+    }
+    .food-item p {
+      color: #666;
+      margin-bottom: 10px;
+    }
+    .food-item button {
+      background: #ff5722;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      margin-bottom: 15px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    .food-item button:hover {
+      background: #e64a19;
+    }
+
+    /* Sidebar Cart */
+    .cart-section {
+      flex: 1;
+      background: white;
+      border-left: 1px solid #ddd;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: -2px 0 6px rgba(0,0,0,0.1);
+    }
+    .cart-section h3 {
+      margin-bottom: 15px;
+      color: #333;
+    }
+    .cart-items {
+      flex: 1;
+      overflow-y: auto;
+    }
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+    .cart-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .qty-btn {
+      background: #eee;
+      border: none;
+      padding: 2px 6px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .cart-total {
+      font-weight: bold;
+      margin-top: 15px;
+      text-align: right;
+    }
+    .checkout-btn {
+      margin-top: 15px;
+      background: #ff5722;
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    .checkout-btn:hover { background: #e64a19; }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav>
+    <div class="logo">🍽️ Foodie App</div>
+  </nav>
+
+  <div class="main">
+    <!-- Food Categories -->
+    <div class="categories">
+      <h2>🥞 Breakfast</h2>
+      <div class="food-container" id="breakfast"></div>
+
+      <h2>🍲 Lunch</h2>
+      <div class="food-container" id="lunch"></div>
+
+      <h2>🍪 Snacks</h2>
+      <div class="food-container" id="snacks"></div>
+
+      <h2>🍛 Dinner</h2>
+      <div class="food-container" id="dinner"></div>
+    </div>
+
+    <!-- Cart Sidebar -->
+    <div class="cart-section">
+      <h3>🛒 Your Cart</h3>
+      <div class="cart-items" id="cart-items"></div>
+      <div class="cart-total" id="cart-total">Total: ₹0</div>
+      <button class="checkout-btn" onclick="checkout()">Checkout</button>
+    </div>
+  </div>
+
+  <!-- JavaScript -->
+  <script>
+    const categories = {
+      breakfast: [
+        { name: "Idli Sambar", price: 60, image: "https://m.media-amazon.com/images/I/41Lm+0efauL._UF1000,1000_QL80_.jpg" },
+        { name: "Masala Dosa", price: 80, image:"https://www.cookwithmanali.com/wp-content/uploads/2020/05/Masala-Dosa-500x500.jpg" },
+        { name: "Pancakes", price: 120, image:"https://hips.hearstapps.com/hmg-prod/images/best-homemade-pancakes-index-640775a2dbad8.jpg?crop=0.8890503582601677xw:1xh;center,top&resize=1200:*" }
+      ],
+      lunch: [
+        { name: "Veg Thali", price: 199, image: "https://nfcihospitality.com/wp-content/uploads/2024/08/North-Indias-Veg.-Thali-1024x683.jpg" },
+        { name: "Chicken Biryani", price: 249, image: "https://www.licious.in/blog/wp-content/uploads/2020/12/Hyderabadi-chicken-Biryani.jpg" },
+        { name: "Paneer Butter Masala", price: 220, image: "https://www.mygingergarlickitchen.com/wp-content/rich-markup-images/1x1/1x1-restaurant-style-paneer-butter-masala-paneer-makhani-video-recipe.jpg" }
+      ],
+      snacks: [
+        { name: "Samosa", price: 40, image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSYBaq4Tg743zKNnRi1c_eEdVoLRp9JreJefQ&s" },
+        { name: "French Fries", price: 99, image: "https://images.themodernproper.com/production/posts/2022/Homemade-French-Fries_8.jpg?w=1200&h=1200&q=60&fm=jpg&fit=crop&dm=1662474181&s=15046582e76b761a200998df2dcad0fd" },
+        { name: "Pav Bhaji", price: 120, image: "https://www.cubesnjuliennes.com/wp-content/uploads/2020/07/Instant-Pot-Mumbai-Pav-Bhaji-Recipe.jpg" }
+      ],
+      dinner: [
+        { name: "Butter Naan & Curry", price: 250, image: "https://static.independent.co.uk/s3fs-public/thumbnails/image/2018/11/26/11/creamy-chicken-makhani-buttered-naan.jpg?width=1200" },
+        { name: "Grilled Chicken", price: 300, image: "https://www.spiceindiaonline.com/wp-content/uploads/2021/05/Tandoori-Chicken-20-500x400.jpg" },
+        { name: "Veg Pulao", price: 180, image: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgFPjIluL4H7E7Qznz6kq0DziLeDpnSg0RqM_0J-3nemYyxHbWSK0EaaAZ70NBiy1kLAFy5ZCxgBfCpETdfnL2oSqhS88KOdNTexX9Me5y1xKbFCU0D0DocySLaCPdiP1eXT7dvEWHXstDA/s640/vegetable+pulao.JPG" }
+      ]
+    };
+
+    let cart = JSON.parse(localStorage.getItem("checkoutCart")) || [];
+
+    function addToCart(item) {
+      const existing = cart.find(x => x.name === item.name);
+      if (existing) {
+        existing.qty++;
+      } else {
+        cart.push({ ...item, qty: 1 });
+      }
+      updateCart();
+    }
+
+    function updateCart() {
+      const cartContainer = document.getElementById("cart-items");
+      const totalDisplay = document.getElementById("cart-total");
+      cartContainer.innerHTML = "";
+      let total = 0;
+
+      cart.forEach((item, index) => {
+        total += item.price * item.qty;
+        const div = document.createElement("div");
+        div.className = "cart-item";
+        div.innerHTML = `
+          <span>${item.name} × ${item.qty}</span>
+          <div class="cart-controls">
+            <button class="qty-btn" onclick="decrease(${index})">−</button>
+            <button class="qty-btn" onclick="increase(${index})">+</button>
+            <span>₹${item.price * item.qty}</span>
+          </div>
+        `;
+        cartContainer.appendChild(div);
+      });
+
+      totalDisplay.textContent = `Total: ₹${total}`;
+      localStorage.setItem("checkoutCart", JSON.stringify(cart));
+    }
+
+    function increase(index) {
+      cart[index].qty++;
+      updateCart();
+    }
+    function decrease(index) {
+      cart[index].qty--;
+      if (cart[index].qty <= 0) cart.splice(index, 1);
+      updateCart();
+    }
+
+    function checkout() {
+      if (cart.length === 0) {
+        alert("Cart is empty!");
+        return;
+      }
+      window.location.href = "checkout.html";
+    }
+
+    // Render food items
+    for (let cat in categories) {
+      const container = document.getElementById(cat);
+      categories[cat].forEach(item => {
+        const div = document.createElement("div");
+        div.className = "food-item";
+        div.innerHTML = `
+          <img src="${item.image}" alt="${item.name}">
+          <h3>${item.name}</h3>
+          <p>₹${item.price}</p>
+          <button onclick='addToCart(${JSON.stringify(item)})'>Add to Cart</button>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    // Initial render of cart
+    updateCart();
+  </script>
+</body>
+</html>
